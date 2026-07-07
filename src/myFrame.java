@@ -1,17 +1,18 @@
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
+import javax.swing.table.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.sql.*;
-public class myFrame extends JFrame implements  ActionListener {
+
+public class myFrame extends JFrame implements ActionListener {
     JLabel lblName, lblCourse, lblQ1, lblQ2, lblQ3, lblTitle;
-    JTextField txtName, txtCourse;
+    JTextField txtName, txtCourse, txtSearch;
 
     JRadioButton reading, gaming, sports, biking, walking;
     JRadioButton pizza, burger, fries, spaghetti, adobo;
     JRadioButton math, science, filipino, ict, pe;
 
-    JButton btnSubmit, btnView, btnUpdate, btnDelete;
+    JButton btnSubmit, btnUpdate, btnDelete, btnSearch, btnView;
 
     DefaultTableModel model;
     JTable table;
@@ -20,13 +21,13 @@ public class myFrame extends JFrame implements  ActionListener {
     Statement st;
     ResultSet rs;
 
-    Font titleFont = new Font("Arial", Font.BOLD, 22);
+    Font titleFont = new Font("Arial", Font.BOLD, 24);
     Font qFont = new Font("Arial", Font.BOLD, 14);
     Font labelFont = new Font("Arial", Font.PLAIN, 13);
 
-    myFrame (){
+    myFrame() {
         this.setTitle("Survey Form");
-        this.setSize(700, 550);
+        this.setSize(700, 580);
         this.setLayout(new BorderLayout(5, 5));
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.setLocationRelativeTo(null);
@@ -41,21 +42,35 @@ public class myFrame extends JFrame implements  ActionListener {
 
     private void myGUI() {
         JPanel titlePanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        lblTitle = new JLabel("Survey Form");
+        lblTitle = new JLabel("SURVEY FORM");
         lblTitle.setFont(titleFont);
         titlePanel.add(lblTitle);
         add(titlePanel, BorderLayout.NORTH);
 
         JPanel centerPanel = new JPanel(new BorderLayout(5, 5));
 
+        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 8));
+        JLabel lblSearch = new JLabel("Search:");
+        lblSearch.setFont(qFont);
+        txtSearch = new JTextField(18);
+        txtSearch.setFont(labelFont);
+        btnSearch = new JButton("Search");
+        btnSearch.setFont(labelFont);
+
+        btnSearch.addActionListener(this);
+
+        searchPanel.add(lblSearch);
+        searchPanel.add(txtSearch);
+        searchPanel.add(btnSearch);
+
         JPanel mainPanel = new JPanel(new GridLayout(2, 2, 15, 5));
 
         JPanel namePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 10));
-        lblName = new JLabel("Name :  ");
+        lblName = new JLabel("Name:  ");
         lblName.setFont(qFont);
         txtName = new JTextField(22);
         txtName.setFont(labelFont);
-        lblCourse = new JLabel("Course :");
+        lblCourse = new JLabel("Course:");
         lblCourse.setFont(qFont);
         txtCourse = new JTextField(22);
         txtCourse.setFont(labelFont);
@@ -64,98 +79,54 @@ public class myFrame extends JFrame implements  ActionListener {
         namePanel.add(lblCourse);
         namePanel.add(txtCourse);
 
+        // Hobby
         JPanel hobbyPanel = new JPanel(new GridLayout(6, 1, 0, 0));
         lblQ1 = new JLabel("1. What is your Favorite Hobby?");
         lblQ1.setFont(qFont);
+        ButtonGroup bgH = new ButtonGroup();
+        reading = new JRadioButton("Reading"); reading.setFont(labelFont);
+        gaming  = new JRadioButton("Gaming");  gaming.setFont(labelFont);
+        sports  = new JRadioButton("Sports");  sports.setFont(labelFont);
+        biking  = new JRadioButton("Biking");  biking.setFont(labelFont);
+        walking = new JRadioButton("Walking"); walking.setFont(labelFont);
+        bgH.add(reading); bgH.add(gaming); bgH.add(sports); bgH.add(biking); bgH.add(walking);
+        hobbyPanel.add(lblQ1); hobbyPanel.add(reading); hobbyPanel.add(gaming);
+        hobbyPanel.add(sports); hobbyPanel.add(biking); hobbyPanel.add(walking);
 
-        ButtonGroup bgHobby = new ButtonGroup();
-        reading = new JRadioButton("Reading");
-        reading.setFont(labelFont);
-        gaming  = new JRadioButton("Gaming");
-        gaming.setFont(labelFont);
-        sports  = new JRadioButton("Sports");
-        sports.setFont(labelFont);
-        biking  = new JRadioButton("Biking");
-        biking.setFont(labelFont);
-        walking = new JRadioButton("Walking");
-        walking.setFont(labelFont);
-
-        bgHobby.add(reading);
-        bgHobby.add(gaming);
-        bgHobby.add(sports);
-        bgHobby.add(biking);
-        bgHobby.add(walking);
-
-        hobbyPanel.add(lblQ1);
-        hobbyPanel.add(reading);
-        hobbyPanel.add(gaming);
-        hobbyPanel.add(sports);
-        hobbyPanel.add(biking);
-        hobbyPanel.add(walking);
-
+        // Food
         JPanel foodPanel = new JPanel(new GridLayout(6, 1, 0, 0));
         lblQ2 = new JLabel("2. What is your Favorite Food?");
         lblQ2.setFont(qFont);
+        ButtonGroup bgF = new ButtonGroup();
+        pizza     = new JRadioButton("Pizza");     pizza.setFont(labelFont);
+        burger    = new JRadioButton("Burger");    burger.setFont(labelFont);
+        fries     = new JRadioButton("Fries");     fries.setFont(labelFont);
+        spaghetti = new JRadioButton("Spaghetti"); spaghetti.setFont(labelFont);
+        adobo     = new JRadioButton("Adobo");     adobo.setFont(labelFont);
+        bgF.add(pizza); bgF.add(burger); bgF.add(fries); bgF.add(spaghetti); bgF.add(adobo);
+        foodPanel.add(lblQ2); foodPanel.add(pizza); foodPanel.add(burger);
+        foodPanel.add(fries); foodPanel.add(spaghetti); foodPanel.add(adobo);
 
-        ButtonGroup bgFood = new ButtonGroup();
-        pizza     = new JRadioButton("Pizza");
-        pizza.setFont(labelFont);
-        burger    = new JRadioButton("Burger");
-        burger.setFont(labelFont);
-        fries     = new JRadioButton("Fries");
-        fries.setFont(labelFont);
-        spaghetti = new JRadioButton("Spaghetti");
-        spaghetti.setFont(labelFont);
-        adobo     = new JRadioButton("Adobo");
-        adobo.setFont(labelFont);
-
-        bgFood.add(pizza);
-        bgFood.add(burger);
-        bgFood.add(fries);
-        bgFood.add(spaghetti);
-        bgFood.add(adobo);
-
-        foodPanel.add(lblQ2);
-        foodPanel.add(pizza);
-        foodPanel.add(burger);
-        foodPanel.add(fries);
-        foodPanel.add(spaghetti);
-        foodPanel.add(adobo);
-
+        // Subject
         JPanel subjectPanel = new JPanel(new GridLayout(6, 1, 0, 0));
         lblQ3 = new JLabel("3. What is your Favorite Subject?");
         lblQ3.setFont(qFont);
-
-        ButtonGroup bgSubject = new ButtonGroup();
-        math     = new JRadioButton("Math");
-        math.setFont(labelFont);
-        science  = new JRadioButton("Science");
-        science.setFont(labelFont);
-        filipino = new JRadioButton("Filipino");
-        filipino.setFont(labelFont);
-        ict      = new JRadioButton("ICT");
-        ict.setFont(labelFont);
-        pe       = new JRadioButton("PE");
-        pe.setFont(labelFont);
-
-        bgSubject.add(math);
-        bgSubject.add(science);
-        bgSubject.add(filipino);
-        bgSubject.add(ict);
-        bgSubject.add(pe);
-
-        subjectPanel.add(lblQ3);
-        subjectPanel.add(math);
-        subjectPanel.add(science);
-        subjectPanel.add(filipino);
-        subjectPanel.add(ict);
-        subjectPanel.add(pe);
+        ButtonGroup bgS = new ButtonGroup();
+        math     = new JRadioButton("Math");     math.setFont(labelFont);
+        science  = new JRadioButton("Science");  science.setFont(labelFont);
+        filipino = new JRadioButton("Filipino"); filipino.setFont(labelFont);
+        ict      = new JRadioButton("ICT");      ict.setFont(labelFont);
+        pe       = new JRadioButton("PE");       pe.setFont(labelFont);
+        bgS.add(math); bgS.add(science); bgS.add(filipino); bgS.add(ict); bgS.add(pe);
+        subjectPanel.add(lblQ3); subjectPanel.add(math); subjectPanel.add(science);
+        subjectPanel.add(filipino); subjectPanel.add(ict); subjectPanel.add(pe);
 
         mainPanel.add(namePanel);
         mainPanel.add(hobbyPanel);
         mainPanel.add(foodPanel);
         mainPanel.add(subjectPanel);
 
+        // ── TABLE ──
         model = new DefaultTableModel();
         model.addColumn("ID");
         model.addColumn("Name");
@@ -171,6 +142,8 @@ public class myFrame extends JFrame implements  ActionListener {
         JScrollPane scrollPane = new JScrollPane(table);
         scrollPane.setPreferredSize(new Dimension(660, 150));
 
+        // ── NEW: searchPanel placed on top (NORTH of centerPanel) ──
+        centerPanel.add(searchPanel, BorderLayout.NORTH);
         centerPanel.add(mainPanel, BorderLayout.CENTER);
         centerPanel.add(scrollPane, BorderLayout.SOUTH);
         add(centerPanel, BorderLayout.CENTER);
@@ -178,112 +151,99 @@ public class myFrame extends JFrame implements  ActionListener {
         // ── BUTTONS ──
         JPanel submitPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 8));
         btnSubmit = new JButton("Submit");  btnSubmit.setFont(labelFont);
+        btnView = new JButton("View All");  btnView.setFont(labelFont);
         btnUpdate = new JButton("Update");  btnUpdate.setFont(labelFont);
         btnDelete = new JButton("Delete");  btnDelete.setFont(labelFont);
 
         btnSubmit.addActionListener(this);
+        btnView.addActionListener(this);
         btnUpdate.addActionListener(this);
         btnDelete.addActionListener(this);
 
         submitPanel.add(btnSubmit);
+        submitPanel.add(btnView);
         submitPanel.add(btnUpdate);
         submitPanel.add(btnDelete);
         add(submitPanel, BorderLayout.SOUTH);
     }
 
-    public void connect(){
+    public void connect() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            con = DriverManager.getConnection("jdbc:mysql://localhost/surveyform","root","");
-            st = con.createStatement();
+            con = DriverManager.getConnection("jdbc:mysql://localhost/surveyform", "root", "");
+            st  = con.createStatement();
             System.out.println("Connected to database successfully");
-        }
-        catch (Exception e){
-            System.out.println(e + "Error in connecting to database");
+        } catch (Exception e) {
+            System.out.println(e + " Error in connecting to database");
         }
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        if(e.getSource() == btnSubmit){
-            saveData();
-        }
+        if (e.getSource() == btnSubmit) saveData();
+        if (e.getSource() == btnUpdate) updateInfo();
+        if (e.getSource() == btnDelete) deleteData();
 
-        if (e.getSource() == btnUpdate){
-            updateData();
-        }
-
-        if (e.getSource() == btnDelete){
-            deleteData();
-        }
+        // ── NEW: Search & View All ──
+        if (e.getSource() == btnSearch) searchFunction();
+        if (e.getSource() == btnView) viewData();
     }
 
-    public void saveData(){
-            String name = txtName.getText().trim();
-            String course = txtCourse.getText().trim();
+    public void saveData() {
+        String name   = txtName.getText().trim();
+        String course = txtCourse.getText().trim();
 
-            if(name.isEmpty() || course.isEmpty()){
-                JOptionPane.showMessageDialog(null, "Please fill all the fields", "Warning Message", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
+        if (name.isEmpty() || course.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please fill all the fields", "Warning Message", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
 
-            String hobbies = "";
-            if(reading.isSelected())hobbies += "Reading";
-            if(gaming.isSelected())hobbies += "Gaming";
-            if(sports.isSelected())hobbies += "Sports";
-            if(biking.isSelected())hobbies += "Biking";
-            if(walking.isSelected())hobbies += "Walking";
+        String hobbies = "";
+        if (reading.isSelected())  hobbies = "Reading";
+        if (gaming.isSelected())   hobbies = "Gaming";
+        if (sports.isSelected())   hobbies = "Sports";
+        if (biking.isSelected())   hobbies = "Biking";
+        if (walking.isSelected())  hobbies = "Walking";
 
-            String food = "";
-            if(pizza.isSelected())food += "Pizza";
-            if (burger.isSelected())food += "Burger";
-            if (fries.isSelected())food += "Fries";
-            if (spaghetti.isSelected())food += "Spaghetti";
-            if (adobo.isSelected())food += "Adobo";
+        String food = "";
+        if (pizza.isSelected())     food = "Pizza";
+        if (burger.isSelected())    food = "Burger";
+        if (fries.isSelected())     food = "Fries";
+        if (spaghetti.isSelected()) food = "Spaghetti";
+        if (adobo.isSelected())     food = "Adobo";
 
-            String subject = "";
-            if(math.isSelected())subject += "Math";
-            if(science.isSelected())subject += "Science";
-            if (filipino.isSelected()) subject += "Filipino";
-            if (ict.isSelected())subject += "ICT";
-            if (pe.isSelected())subject += "PE";
+        String subject = "";
+        if (math.isSelected())     subject = "Math";
+        if (science.isSelected())  subject = "Science";
+        if (filipino.isSelected()) subject = "Filipino";
+        if (ict.isSelected())      subject = "ICT";
+        if (pe.isSelected())       subject = "PE";
 
-            if (hobbies.isEmpty() || food.isEmpty() || subject.isEmpty()){
-                JOptionPane.showMessageDialog(this,
-                        "Please answer all questions!",
-                        "Incomplete anwser",
-                        JOptionPane.WARNING_MESSAGE);
-                return;
-            }
+        if (hobbies.isEmpty() || food.isEmpty() || subject.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please answer all questions!", "Incomplete answer", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
 
-            int confirm = JOptionPane.showConfirmDialog(this,
-                    "Are you sure you want to submit?",
-                    "Confirm Submit",
-                    JOptionPane.YES_NO_OPTION,
-                    JOptionPane.QUESTION_MESSAGE);
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Are you sure you want to submit?", "Confirm Submit",
+                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
 
         if (confirm == JOptionPane.YES_OPTION) {
             try {
                 String sql = "INSERT INTO survey(name, course, hobbies, food, subject) VALUES (?, ?, ?, ?, ?)";
                 PreparedStatement ps = con.prepareStatement(sql);
-
                 ps.setString(1, name);
                 ps.setString(2, course);
                 ps.setString(3, hobbies);
                 ps.setString(4, food);
                 ps.setString(5, subject);
-
                 ps.executeUpdate();
 
-                JOptionPane.showMessageDialog(this,
-                        "Survey Successfully Submitted!",
-                        "Saved",
-                        JOptionPane.INFORMATION_MESSAGE);
-
+                JOptionPane.showMessageDialog(this, "Survey Successfully Submitted!", "Saved", JOptionPane.INFORMATION_MESSAGE);
                 System.out.println("SAVED");
                 viewData();
             } catch (Exception ex) {
-                System.out.println(ex);
+                System.out.println("Error in saving data"+ ex);
             }
         }
     }
@@ -303,16 +263,52 @@ public class myFrame extends JFrame implements  ActionListener {
                 });
             }
         } catch (Exception exc) {
-            System.out.println(exc);
+            System.out.println("Error in viewing data"+ exc);
         }
     }
 
-    public void updateData() {
+    // ── NEW: Search & Filter function ──
+    public void searchFunction() {
+        String keyword = "%" + txtSearch.getText().trim() + "%";
+        model.setRowCount(0);
+        try {
+            String sql = "SELECT * FROM survey WHERE name LIKE ? OR course LIKE ? "
+                    + "OR hobbies LIKE ? OR food LIKE ? OR subject LIKE ?";
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setString(1, keyword);
+            ps.setString(2, keyword);
+            ps.setString(3, keyword);
+            ps.setString(4, keyword);
+            ps.setString(5, keyword);
+
+            ResultSet rsSearch = ps.executeQuery();
+
+            int count = 0;
+            while (rsSearch.next()) {
+                count++;
+                model.addRow(new Object[]{
+                        rsSearch.getInt("surveyID"),
+                        rsSearch.getString("name"),
+                        rsSearch.getString("course"),
+                        rsSearch.getString("hobbies"),
+                        rsSearch.getString("food"),
+                        rsSearch.getString("subject")
+                });
+            }
+
+            if (count == 0) {
+                JOptionPane.showMessageDialog(this, "NO RECORD FOUND", "No Record", JOptionPane.ERROR_MESSAGE);
+            }
+
+        } catch (Exception ex) {
+            System.out.println("Error in seaching data"+ ex);
+        }
+    }
+
+    public void updateInfo() {
         try {
             String id = JOptionPane.showInputDialog(this, "ID YOU WANT TO CHANGE:");
-            if (id == null || id.trim().isEmpty()) {
-                return;
-            }
+            if (id == null || id.trim().isEmpty()) return;
 
             String sql = "SELECT * FROM survey WHERE surveyID = ?";
             PreparedStatement ps = con.prepareStatement(sql);
@@ -320,7 +316,7 @@ public class myFrame extends JFrame implements  ActionListener {
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
-                SurveyUpdate update = new SurveyUpdate(
+                SurveyUpdate uf = new SurveyUpdate(
                         this, con,
                         rs.getInt("surveyID"),
                         rs.getString("name"),
@@ -329,21 +325,19 @@ public class myFrame extends JFrame implements  ActionListener {
                         rs.getString("food"),
                         rs.getString("subject")
                 );
-                update.setVisible(true);
+                uf.setVisible(true);
             } else {
                 JOptionPane.showMessageDialog(this, "Record not found.");
             }
         } catch (Exception e) {
-            System.out.println(e);
+            System.out.println("Error in updating data"+ e);
         }
     }
 
     public void deleteData() {
         try {
             String id = JOptionPane.showInputDialog(this, "ID YOU WANT TO DELETE:");
-            if (id == null || id.trim().isEmpty()) {
-                return;
-            }
+            if (id == null || id.trim().isEmpty()) return;
 
             int confirm = JOptionPane.showConfirmDialog(this,
                     "Are you sure you want to delete ID " + id + "?",
@@ -355,17 +349,12 @@ public class myFrame extends JFrame implements  ActionListener {
                 ps.setInt(1, Integer.parseInt(id));
                 ps.executeUpdate();
 
-                JOptionPane.showMessageDialog(this, "Record Successfully!");
+                JOptionPane.showMessageDialog(this, "Deleted successfully!");
                 System.out.println("DELETED");
                 viewData();
             }
+        } catch (Exception e) {
+            System.out.println("Error in deleting data"+ e);
         }
-        catch (Exception exc) {
-            System.out.println(exc);
-        }
-    }
-
-    public static void  main (String[] args){
-        new myFrame();
     }
 }
